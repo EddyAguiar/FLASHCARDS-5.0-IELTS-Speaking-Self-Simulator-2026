@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
+    <title>IELTS General · Speaking Simulator 2026</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+            background: #f5f9fe;
+            color: #0a2b3e;
+            padding: 16px;
+            max-width: 1100px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        .header { text-align: center; margin-bottom: 24px; }
+        h1 { font-size: 2.2rem; color: #0a2b3e; border-bottom: 4px solid #1e7e6c; display: inline-block; padding-bottom: 6px; }
+        .sub { color: #2c3e66; margin-bottom: 20px; font-weight: 500; }
+
+        .menu {
+            display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;
+            margin: 20px 0 30px; background: #e8edf5; padding: 12px; border-radius: 60px;
+        }
+        .menu button {
+            background: transparent; border: none; padding: 8px 18px;
+            border-radius: 40px; font-weight: 600; font-size: 0.9rem;
+            color: #0a2b3e; cursor: pointer; transition: 0.2s;
+        }
+        .menu button.active, .menu button:hover { background: #1e7e6c; color: white; }
+        .menu button.active { box-shadow: 0 4px 10px rgba(30,126,108,0.3); }
+
+        .card {
+            background: white; border-radius: 28px; padding: 24px;
+            margin: 20px 0; box-shadow: 0 8px 24px rgba(0,0,0,0.05);
+            border-left: 6px solid #1e7e6c;
+        }
+        .card-header { font-size: 1.4rem; font-weight: 700; margin-bottom: 12px; display: flex; gap: 10px; align-items: center; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        @media (max-width: 700px) { .grid-2 { grid-template-columns: 1fr; } }
+
+        .btn {
+            padding: 12px 28px; border: none; border-radius: 50px;
+            font-weight: 700; cursor: pointer; transition: 0.2s;
+            font-size: 0.95rem; margin: 4px;
+        }
+        .btn-primary { background: #1e7e6c; color: white; }
+        .btn-primary:hover { background: #0e5e4f; transform: scale(0.97); }
+        .btn-secondary { background: #2c3e66; color: white; }
+        .btn-secondary:hover { background: #1f2c4b; }
+        .btn-success { background: #27ae60; color: white; }
+        .btn-success:hover { background: #1e8a4d; }
+        .btn-danger { background: #b03a3a; color: white; }
+        .btn-danger:hover { background: #8a2a2a; }
+        .btn-audio { background: #6c3483; color: white; }
+        .btn-audio:hover { background: #4a235a; }
+        .btn-next { background: #2980b9; color: white; }
+        .btn-next:hover { background: #1a5276; }
+        .btn-start { background: #d4a017; color: white; font-size: 1.1rem; padding: 14px 40px; }
+        .btn-start:hover { background: #b88a14; transform: scale(1.02); }
+
+        .hidden { display: none; }
+        .progress-bar { height: 8px; background: #e2e8f0; border-radius: 12px; margin: 16px 0; overflow: hidden; }
+        .progress-fill { height: 100%; width: 0%; background: #1e7e6c; transition: width 0.5s; }
+
+        .recorder-box { background: #f0f4fa; padding: 20px; border-radius: 24px; margin: 16px 0; text-align: center; }
+        #waveform { display: flex; justify-content: center; gap: 3px; height: 40px; align-items: center; margin: 10px 0; }
+        .bar { width: 4px; background: #1e7e6c; border-radius: 4px; transition: height 0.2s; }
+
+        .feedback-box { background: #f8fafc; border-radius: 20px; padding: 20px; margin-top: 24px; border: 1px solid #e2e8f0; }
+        .badge { display: inline-block; padding: 6px 16px; border-radius: 40px; font-weight: 700; margin: 4px 8px 4px 0; background: #eef2ff; }
+        .badge-pass { background: #27ae6020; color: #1e8a4d; }
+        .badge-fail { background: #b03a3a20; color: #8a2a2a; }
+
+        .sim-question { background: #f8fafc; padding: 16px; border-radius: 20px; margin: 12px 0; border-left: 4px solid #1e7e6c; }
+        .task-tag { display: inline-block; background: #1e7e6c20; padding: 2px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 600; }
+        .model-answer { background: #eef2ff; padding: 16px; border-radius: 16px; margin: 12px 0; border-left: 4px solid #2c7da0; }
+        .model-short { background: #eafaf1; padding: 12px 16px; border-radius: 16px; margin: 8px 0; border-left: 4px solid #27ae60; }
+        .model-long { background: #eef2ff; padding: 12px 16px; border-radius: 16px; margin: 8px 0; border-left: 4px solid #2c7da0; }
+        .grammar-tip { background: #fef9e7; padding: 12px; border-radius: 12px; margin: 8px 0; border-left: 4px solid #f1c40f; }
+        .vocab-tip { background: #eafaf1; padding: 12px; border-radius: 12px; margin: 8px 0; border-left: 4px solid #27ae60; }
+        .criteria-tip { background: #e8f0fe; padding: 12px; border-radius: 12px; margin: 8px 0; border-left: 4px solid #1e7e6c; }
+
+        footer { text-align: center; margin-top: 50px; color: #777; border-top: 1px solid #dce3ec; padding-top: 24px; }
+
+        .score-circle { display: inline-block; width: 80px; height: 80px; border-radius: 50%; line-height: 80px; text-align: center; font-size: 2rem; font-weight: 700; margin: 10px; }
+        .score-pass { background: #27ae60; color: white; }
+        .score-fail { background: #b03a3a; color: white; }
+
+        .audio-player { display: inline-flex; align-items: center; gap: 8px; background: #e8f0fe; padding: 6px 16px; border-radius: 30px; margin: 4px 0; }
+        .audio-player button { background: #1e7e6c; color: white; border: none; border-radius: 50%; width: 32px; height: 32px; cursor: pointer; font-size: 1rem; transition: 0.2s; }
+        .audio-player button:hover { background: #0e5e4f; transform: scale(1.05); }
+
+        .question-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0; align-items: center; }
+
+        .exam-welcome {
+            text-align: center;
+            padding: 20px;
+            background: #f0f7fc;
+            border-radius: 20px;
+            margin-bottom: 20px;
+        }
+        .exam-welcome h3 { color: #1e7e6c; margin-bottom: 10px; }
+
+        .criteria-summary {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin: 16px 0;
+        }
+        .criteria-item {
+            background: #f8fafc;
+            padding: 12px 16px;
+            border-radius: 16px;
+            border-left: 4px solid #1e7e6c;
+        }
+        .criteria-item strong { display: block; color: #1e7e6c; }
+        @media (max-width: 600px) { .criteria-summary { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>🎯 IELTS General · Speaking Simulator 2026</h1>
+    <div class="sub">Baseado nos critérios oficiais IELTS · Foco em Band 7+</div>
+</div>
+
+<!-- MENU PRINCIPAL -->
+<div class="menu" id="mainMenu">
+    <button class="active" data-section="inicio">🏠 Início</button>
+    <button data-section="part1">📘 Part 1</button>
+    <button data-section="part2">📙 Part 2</button>
+    <button data-section="part3">📗 Part 3</button>
+    <button data-section="exame">📝 Exame Completo</button>
+    <button data-section="resultado">🏆 Resultado</button>
+    <button data-section="dicas">💡 Dicas</button>
+    <button onclick="location.reload()">🔄 Reiniciar</button>
+</div>
+
+<!-- SEÇÕES -->
+<div id="section-inicio" class="section-content">
+    <div class="card">
+        <div class="card-header">🏠 IELTS General Training · Speaking</div>
+        <p>Este simulador reproduz o exame <strong>IELTS Speaking</strong> (General Training) com base nos <strong>critérios oficiais</strong> da British Council e IDP [citation:1][citation:2][citation:6].</p>
+
+        <div class="criteria-summary">
+            <div class="criteria-item"><strong>🗣️ Fluency & Coherence</strong>Falar com fluência, sem esforço perceptível, usando conectores e organizando ideias de forma lógica [citation:1][citation:9].</div>
+            <div class="criteria-item"><strong>📖 Lexical Resource</strong>Vocabulário flexível, uso de palavras menos comuns, expressões idiomáticas e paráfrase eficaz [citation:1][citation:5].</div>
+            <div class="criteria-item"><strong>📏 Grammatical Range</strong>Estruturas complexas com flexibilidade, frases sem erros frequentes e precisão gramatical [citation:1][citation:6].</div>
+            <div class="criteria-item"><strong>🎤 Pronunciation</strong>Entonação e ritmo naturais, pronúncia clara com características do Band 6 e algumas do Band 8 [citation:1][citation:9].</div>
+        </div>
+
+        <p><strong>🎯 Para alcançar Band 7+ você precisa:</strong></p>
+        <ul>
+            <li>✅ Falar por um longo período <strong>sem esforço perceptível</strong> [citation:2][citation:7]</li>
+            <li>✅ Usar <strong>uma variedade de conectores e marcadores discursivos</strong> com flexibilidade [citation:6][citation:9]</li>
+            <li>✅ Utilizar <strong>vocabulário menos comum e expressões idiomáticas</strong> com consciência de estilo e colocações [citation:1][citation:6]</li>
+            <li>✅ Empregar <strong>estruturas complexas com flexibilidade</strong>, produzindo frases sem erros com frequência [citation:2][citation:6]</li>
+            <li>✅ Demonstrar <strong>características positivas do Band 6 e algumas do Band 8</strong> em pronúncia [citation:1][citation:9]</li>
+        </ul>
+
+        <div style="text-align:center;margin-top:20px;">
+            <button class="btn btn-start" onclick="startExamFromHome()">▶ Iniciar Exame Agora</button>
+        </div>
+    </div>
+</div>
+
+<div id="section-part1" class="section-content hidden">
+    <div class="card">
+        <div class="card-header">📘 Part 1 · Introdução e Entrevista (4-5 min)</div>
+        <p>Perguntas sobre tópicos familiares: trabalho, estudos, família, casa, hobbies, interesses [citation:4][citation:8].</p>
+        <div id="part1Prompt" style="background:#f0f4fa;padding:16px;border-radius:20px;margin:16px 0;">
+            <p><strong>Pergunta:</strong> <span id="p1Question">Clique em "Nova Pergunta"</span></p>
+            <div class="audio-player"><button onclick="playP1Audio()">🔊</button><span>Ouvir pergunta</span></div>
+            <p><span class="task-tag" id="p1Tag">Tópico: geral</span></p>
+        </div>
+        <textarea id="p1Answer" placeholder="Escreva sua resposta..." rows="4" style="width:100%;padding:12px;border-radius:16px;border:2px solid #dce3ec;font-family:inherit;"></textarea>
+        <div class="question-actions">
+            <button class="btn btn-primary" onclick="generateP1()">🔄 Nova Pergunta</button>
+            <button class="btn btn-secondary" onclick="evaluateP1()">📊 Avaliar</button>
+            <button class="btn btn-secondary" onclick="document.getElementById('p1Answer').value=''">🗑️ Limpar</button>
+        </div>
+        <div id="p1Feedback" class="feedback-box hidden"></div>
+    </div>
+</div>
+
+<div id="section-part2" class="section-content hidden">
+    <div class="card">
+        <div class="card-header">📙 Part 2 · Long Turn (3-4 min)</div>
+        <p>Você receberá um cartão com um tópico. Tem <strong>1 minuto</strong> para se preparar e fazer anotações, depois deve falar por <strong>1-2 minutos</strong> [citation:4][citation:8].</p>
+        <div id="part2Prompt" style="background:#f0f4fa;padding:16px;border-radius:20px;margin:16px 0;">
+            <p><strong>Cartão:</strong> <span id="p2Question">Clique em "Nova Pergunta"</span></p>
+            <div class="audio-player"><button onclick="playP2Audio()">🔊</button><span>Ouvir pergunta</span></div>
+            <p><span class="task-tag" id="p2Tag">Tópico: geral</span></p>
+            <p style="margin-top:8px;font-size:0.9rem;color:#555;">⏱️ Prepare-se por 1 minuto. Fale por 1-2 minutos.</p>
+        </div>
+        <textarea id="p2Answer" placeholder="Escreva sua resposta (ou anotações)..." rows="5" style="width:100%;padding:12px;border-radius:16px;border:2px solid #dce3ec;font-family:inherit;"></textarea>
+        <div class="question-actions">
+            <button class="btn btn-primary" onclick="generateP2()">🔄 Nova Pergunta</button>
+            <button class="btn btn-secondary" onclick="evaluateP2()">📊 Avaliar</button>
+            <button class="btn btn-secondary" onclick="document.getElementById('p2Answer').value=''">🗑️ Limpar</button>
+        </div>
+        <div id="p2Feedback" class="feedback-box hidden"></div>
+    </div>
+</div>
+
+<div id="section-part3" class="section-content hidden">
+    <div class="card">
+        <div class="card-header">📗 Part 3 · Discussão (4-5 min)</div>
+        <p>Perguntas mais abstratas relacionadas ao tópico da Part 2. Você deve <strong>analisar, discutir e especular</strong> sobre questões [citation:4][citation:8].</p>
+        <div id="part3Prompt" style="background:#f0f4fa;padding:16px;border-radius:20px;margin:16px 0;">
+            <p><strong>Pergunta:</strong> <span id="p3Question">Clique em "Nova Pergunta"</span></p>
+            <div class="audio-player"><button onclick="playP3Audio()">🔊</button><span>Ouvir pergunta</span></div>
+            <p><span class="task-tag" id="p3Tag">Tópico: discussão</span></p>
+        </div>
+        <textarea id="p3Answer" placeholder="Escreva sua resposta (desenvolva argumentos)..." rows="5" style="width:100%;padding:12px;border-radius:16px;border:2px solid #dce3ec;font-family:inherit;"></textarea>
+        <div class="question-actions">
+            <button class="btn btn-primary" onclick="generateP3()">🔄 Nova Pergunta</button>
+            <button class="btn btn-secondary" onclick="evaluateP3()">📊 Avaliar</button>
+            <button class="btn btn-secondary" onclick="document.getElementById('p3Answer').value=''">🗑️ Limpar</button>
+        </div>
+        <div id="p3Feedback" class="feedback-box hidden"></div>
+    </div>
+</div>
+
+<div id="section-exame" class="section-content hidden">
+    <div class="card">
+        <div class="card-header">📝 Exame Completo</div>
+        <div id="examContainer" style="margin-top:20px;"></div>
+        <div id="examResult" class="feedback-box hidden"></div>
+    </div>
+</div>
+
+<div id="section-resultado" class="section-content hidden">
+    <div class="card">
+        <div class="card-header">🏆 Resultado Final</div>
+        <div id="resultadoFinal">Complete o exame para ver seu desempenho detalhado.</div>
+    </div>
+</div>
+
+<div id="section-dicas" class="section-content hidden">
+    <div class="card">
+        <div class="card-header">💡 Dicas para Band 7+</div>
+        <div id="dicasContainer">
+            <div class="model-answer">
+                <strong>📌 Fluency & Coherence · Band 7</strong>
+                <p>✅ Fale por um longo período <strong>sem esforço perceptível</strong> ou perda de coerência [citation:7][citation:9].</p>
+                <p>✅ Use uma <strong>variedade de conectores</strong> e marcadores discursivos com flexibilidade [citation:6].</p>
+                <p>✅ Exemplo: <em>"Actually, I believe that... In addition to that, I think... However, from a different perspective..."</em></p>
+                <div class="grammar-tip">
+                    <strong>📖 Conectores úteis:</strong> First of all, Furthermore, In contrast, As a result, On the other hand, To be honest, Actually [citation:5][citation:7].
+                </div>
+            </div>
+            <div class="model-answer">
+                <strong>📌 Lexical Resource · Band 7</strong>
+                <p>✅ Use <strong>vocabulário menos comum</strong> e expressões idiomáticas [citation:1][citation:6].</p>
+                <p>✅ Demonstre <strong>consciência de estilo e colocações</strong> [citation:1][citation:5].</p>
+                <p>✅ Exemplo: <em>"I'm quite passionate about reading... It's a fantastic way to unwind after a hectic day."</em></p>
+                <div class="vocab-tip">
+                    <strong>💡 Substituições para Band 7:</strong> good → beneficial / advantageous; bad → detrimental / adverse; like → appreciate / value; think → believe / assume / suppose [citation:5].
+                </div>
+            </div>
+            <div class="model-answer">
+                <strong>📌 Grammatical Range · Band 7</strong>
+                <p>✅ Use <strong>estruturas complexas com flexibilidade</strong> [citation:2][citation:6].</p>
+                <p>✅ Produza <strong>frases sem erros com frequência</strong>, apesar de alguns erros gramaticais persistirem [citation:6][citation:9].</p>
+                <p>✅ Exemplo: <em>"If I had more free time, I would travel more often. Although I'm busy with work, I always try to make time for my hobbies."</em></p>
+                <div class="grammar-tip">
+                    <strong>📖 Estruturas para Band 7:</strong> Condicionais (If I had...), Voz passiva (It was built...), Oração subordinada (Although I was tired, I...).
+                </div>
+            </div>
+            <div class="model-answer">
+                <strong>📌 Pronunciation · Band 7</strong>
+                <p>✅ Demonstre <strong>características positivas do Band 6</strong> e algumas do Band 8 [citation:1][citation:9].</p>
+                <p>✅ Use <strong>entonação, ritmo e ênfase</strong> para transmitir significado [citation:1][citation:4].</p>
+                <div class="criteria-tip">
+                    <strong>🎤 Dicas:</strong> Pratique o <em>chunking</em> (dividir a fala em unidades de sentido), use <em>word stress</em> correto e entonação para mostrar ênfase ou contraste [citation:1].
+                </div>
+            </div>
+            <div class="model-answer">
+                <strong>📌 Estrutura de Resposta para Band 7</strong>
+                <p><strong>Fórmula:</strong> <em>"Statement + Reason + Example/Complement"</em></p>
+                <div class="model-short">
+                    <strong>✅ Resposta curta (6-10 palavras):</strong><br>
+                    "I enjoy reading <em>(statement)</em> because it helps me relax <em>(reason)</em>."
+                </div>
+                <div class="model-long">
+                    <strong>✅ Resposta longa (20-30 palavras):</strong><br>
+                    "I'm quite passionate about reading <em>(statement)</em> because it's a fantastic way to unwind after a hectic day <em>(reason)</em>. For instance, I usually read before going to bed to clear my mind <em>(example)</em>."
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer>
+    IELTS General · Speaking Simulator 2026 · Baseado nos critérios oficiais British Council & IDP<br>
+    <span class="copyright">© English VClass • Edson D'Aguiar</span>
+    • Agende Aulas <a href="https://wa.me/5541991725009" target="_blank">• VClass English •</a>
+</footer>
+
+<script>
+    // ===== BANCO DE PERGUNTAS =====
+    // Part 1: Perguntas pessoais e familiares
+    const part1Questions = [
+        { q: "Let's talk about your work or studies. What do you do?", topic: "work/studies", 
+          model_short: "I work as a teacher because I enjoy helping others.",
+          model_long: "I work as a primary school teacher. I really enjoy my job because I love helping children learn new things and seeing their progress. It's a very rewarding profession.",
+          tips: "Fale sobre o que você faz, por que gosta e dê um exemplo." },
+        { q: "Tell me about your hometown. What do you like about it?", topic: "hometown",
+          model_short: "I enjoy living in my hometown because it's peaceful.",
+          model_long: "I live in a small town near the coast. I really like it because it's very peaceful and the community is friendly. There are also some lovely parks where I like to go for a walk.",
+          tips: "Descreva sua cidade, o que gosta nela e dê um exemplo." },
+        { q: "What do you like to do in your free time?", topic: "hobbies",
+          model_short: "I enjoy reading novels because they're interesting.",
+          model_long: "In my free time, I'm quite passionate about reading novels. It's a fantastic way to unwind after a hectic day. I usually read before going to bed to clear my mind.",
+          tips: "Mencione 2-3 atividades, explique por que gosta e dê um exemplo." },
+        { q: "Do you have a large family or a small family?", topic: "family",
+          model_short: "I have a small family because my parents have two children.",
+          model_long: "I come from a small family. There are four of us: my parents, my younger brother, and me. We're very close and we always have dinner together, which I really appreciate.",
+          tips: "Fale sobre o tamanho da família, quem são os membros e o que fazem juntos." },
+        { q: "What kind of food do you enjoy eating?", topic: "food",
+          model_short: "I enjoy eating Italian food because it's delicious.",
+          model_long: "I'm quite fond of Italian cuisine. I love pasta and pizza because they're always so tasty and comforting. I also enjoy cooking Italian dishes at home on weekends.",
+          tips: "Fale sobre seus tipos de comida favoritos e por que gosta deles." },
+        { q: "Do you like to travel? Where have you been?", topic: "travel",
+          model_short: "I enjoy traveling because I like discovering new places.",
+          model_long: "I really enjoy traveling because it gives me the opportunity to discover new cultures and meet interesting people. Last year, I visited Spain and I was absolutely fascinated by the architecture and the food.",
+          tips: "Fale sobre viagens que fez, o que gostou e o que aprendeu." },
+        { q: "What's your favourite season of the year? Why?", topic: "weather",
+          model_short: "My favourite season is summer because I can go to the beach.",
+          model_long: "My favourite season is definitely summer. I love it because the weather is warm and sunny, which allows me to spend time outdoors. I usually go to the beach with my friends on weekends.",
+          tips: "Fale sobre sua estação favorita e explique por que gosta dela." },
+        { q: "How often do you exercise or play sports?", topic: "health",
+          model_short: "I exercise regularly because it's good for my health.",
+          model_long: "I try to exercise at least three times a week. I usually go for a run in the park near my house. It's a great way to stay fit and also helps me clear my mind after work.",
+          tips: "Fale sobre sua rotina de exercícios, com que frequência e por que é importante." }
+    ];
+
+    // Part 2: Long Turn - Cartões com tópicos
+    const part2Questions = [
+        { q: "Describe a piece of technology that has changed the way people communicate. You should say: what it is, how it's used, and explain why you think it's significant.",
+          topic: "technology",
+          model_short: "Smartphones have changed communication because they're convenient and versatile.",
+          model_long: "I'd like to talk about smartphones, which have completely transformed the way we communicate. They're used for everything from making calls to sending messages and video calls. I think they're significant because they've made communication instant and accessible to almost everyone, regardless of where they are.",
+          tips: "Estruture sua resposta: introdução, descrição do que é, como é usado, por que é importante." },
+        { q: "Describe a memorable holiday or trip you have taken. You should say: where you went, who you went with, and explain why it was memorable.",
+          topic: "travel",
+          model_short: "I visited Spain with my family and it was memorable because of the culture.",
+          model_long: "One of the most memorable trips I've taken was to Spain with my family. We visited Barcelona and Madrid, and I was absolutely fascinated by the architecture and the food. What made it truly special was the time we spent together exploring the city and trying new things.",
+          tips: "Fale sobre o destino, as pessoas, o que fizeram e por que foi especial." },
+        { q: "Describe a person who has influenced you positively. You should say: who they are, how you met them, and explain what impact they had on your life.",
+          topic: "people",
+          model_short: "My teacher influenced me because she encouraged me to pursue my interests.",
+          model_long: "I'd like to talk about my high school English teacher. I met her when I was 15, and she completely changed my perspective on learning. She encouraged me to read more and pursue my interests in literature. Her passion for teaching was truly inspiring and motivated me to work harder.",
+          tips: "Descreva a pessoa, como a conheceu e o impacto positivo que teve." },
+        { q: "Describe a book or movie that had a significant impact on you. You should say: what it was, what it was about, and explain why it impacted you.",
+          topic: "media",
+          model_short: "The book 'To Kill a Mockingbird' impacted me because it taught me about justice.",
+          model_long: "The book that had the most significant impact on me is 'To Kill a Mockingbird' by Harper Lee. It's about a lawyer who defends a black man in a racially charged trial. The book taught me about the importance of justice and standing up for what is right, even when it's difficult.",
+          tips: "Fale sobre o livro/filme, o enredo e o que você aprendeu com ele." }
+    ];
+
+    // Part 3: Discussão abstrata
+    const part3Questions = [
+        { q: "Do you think technology has improved the way we communicate with each other? Why or why not?",
+          topic: "technology",
+          model_short: "Technology has improved communication because it's faster and more accessible.",
+          model_long: "I believe technology has significantly improved communication in many ways. It's made it faster and more accessible, allowing us to connect with people around the world instantly. However, I think it has also reduced face-to-face interaction, which can be a drawback. For example, many people now prefer texting over having a real conversation.",
+          tips: "Desenvolva argumentos, dê exemplos e considere diferentes perspectivas." },
+        { q: "What are the advantages and disadvantages of living in a big city compared to a small town?",
+          topic: "urban life",
+          model_short: "Big cities offer more opportunities, but small towns are quieter and more peaceful.",
+          model_long: "Living in a big city certainly has its advantages, such as more job opportunities and cultural events. However, it can also be stressful and expensive. On the other hand, small towns are quieter and more peaceful, but they may lack some of the amenities that cities offer. I think it ultimately depends on what you value most in life.",
+          tips: "Compare e contraste, dê exemplos e justifique sua opinião." },
+        { q: "Do you think it's important for people to learn a foreign language? Why?",
+          topic: "education",
+          model_short: "Learning a foreign language is important because it opens up opportunities.",
+          model_long: "I definitely think it's important to learn a foreign language. It opens up a world of opportunities, both professionally and personally. For instance, it allows you to communicate with people from different cultures and understand their perspectives. It also enhances cognitive skills and can even boost your career prospects.",
+          tips: "Dê razões e exemplos para justificar sua opinião." },
+        { q: "What role do you think governments should play in protecting the environment?",
+          topic: "environment",
+          model_short: "Governments should implement policies to reduce pollution and protect nature.",
+          model_long: "I believe governments have a crucial role to play in protecting the environment. They should implement policies to reduce pollution, promote renewable energy, and protect natural habitats. For example, they could offer incentives for companies to adopt sustainable practices. However, individuals also have a responsibility to make eco-friendly choices.",
+          tips: "Desenvolva argumentos, dê exemplos e considere diferentes perspectivas." }
+    ];
+
+    // ===== FUNÇÕES DE ÁUDIO =====
+    function speakText(text, lang = 'en-GB', rate = 0.85) {
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = lang;
+            utterance.rate = rate;
+            utterance.pitch = 1;
+            const voices = window.speechSynthesis.getVoices();
+            const ukVoice = voices.find(v => v.lang === 'en-GB' || v.lang.startsWith('en-UK'));
+            if (ukVoice) utterance.voice = ukVoice;
+            window.speechSynthesis.speak(utterance);
+        } else {
+            alert('🔊 Áudio: "' + text + '"');
+        }
+    }
+
+    if ('speechSynthesis' in window) {
+        window.speechSynthesis.getVoices();
+        window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+    }
+
+    // ===== ESTADO PARA CADA PARTE =====
+    let currentP1 = null, currentP2 = null, currentP3 = null;
+
+    // ===== PART 1 =====
+    function generateP1() {
+        currentP1 = part1Questions[Math.floor(Math.random() * part1Questions.length)];
+        document.getElementById('p1Question').textContent = currentP1.q;
+        document.getElementById('p1Tag').textContent = '🎯 Tópico: ' + currentP1.topic;
+        document.getElementById('p1Feedback').classList.add('hidden');
+    }
+
+    function playP1Audio() {
+        if (currentP1) speakText(currentP1.q);
+    }
+
+    function evaluateP1() {
+        const answer = document.getElementById('p1Answer').value.trim();
+        if (!answer) { alert('Escreva sua resposta primeiro.'); return; }
+        const feedback = evaluateAnswer(answer, currentP1, 'Part 1');
+        document.getElementById('p1Feedback').innerHTML = feedback;
+        document.getElementById('p1Feedback').classList.remove('hidden');
+        document.getElementById('p1Feedback').scrollIntoView({behavior:'smooth'});
+    }
+
+    // ===== PART 2 =====
+    function generateP2() {
+        currentP2 = part2Questions[Math.floor(Math.random() * part2Questions.length)];
+        document.getElementById('p2Question').textContent = currentP2.q;
+        document.getElementById('p2Tag').textContent = '🎯 Tópico: ' + currentP2.topic;
+        document.getElementById('p2Feedback').classList.add('hidden');
+    }
+
+    function playP2Audio() {
+        if (currentP2) speakText(currentP2.q);
+    }
+
+    function evaluateP2() {
+        const answer = document.getElementById('p2Answer').value.trim();
+        if (!answer) { alert('Escreva sua resposta primeiro.'); return; }
+        const feedback = evaluateAnswer(answer, currentP2, 'Part 2');
+        document.getElementById('p2Feedback').innerHTML = feedback;
+        document.getElementById('p2Feedback').classList.remove('hidden');
+        document.getElementById('p2Feedback').scrollIntoView({behavior:'smooth'});
+    }
+
+    // ===== PART 3 =====
+    function generateP3() {
+        currentP3 = part3Questions[Math.floor(Math.random() * part3Questions.length)];
+        document.getElementById('p3Question').textContent = currentP3.q;
+        document.getElementById('p3Tag').textContent = '🎯 Tópico: ' + currentP3.topic;
+        document.getElementById('p3Feedback').classList.add('hidden');
+    }
+
+    function playP3Audio() {
+        if (currentP3) speakText(currentP3.q);
+    }
+
+    function evaluateP3() {
+        const answer = document.getElementById('p3Answer').value.trim();
+        if (!answer) { alert('Escreva sua resposta primeiro.'); return; }
+        const feedback = evaluateAnswer(answer, currentP3, 'Part 3');
+        document.getElementById('p3Feedback').innerHTML = feedback;
+        document.getElementById('p3Feedback').classList.remove('hidden');
+        document.getElementById('p3Feedback').scrollIntoView({behavior:'smooth'});
+    }
+
+    // ===== AVALIADOR DE RESPOSTAS (BASEADO NOS CRITÉRIOS OFICIAIS) =====
+    function evaluateAnswer(answer, item, part) {
+        const words = answer.split(/\s+/).length;
+        let band = 6.0;
+        let fluencyScore = 0, lexicalScore = 0, grammarScore = 0, pronunciationScore = 0;
+        let fluencyMsg = '', lexicalMsg = '', grammarMsg = '', pronunciationMsg = '';
+
+        // ----- FLUENCY & COHERENCE (Band 7: speaks at length without noticeable effort) -----
+        if (words >= 30) fluencyScore = 7;
+        else if (words >= 20) fluencyScore = 6.5;
+        else fluencyScore = 6;
+
+        const hasConnectors = /\b(however|moreover|furthermore|consequently|on the other hand|in addition|nevertheless|as a result|for instance|from my perspective|to be honest|well|actually|firstly|secondly|finally|in conclusion|in contrast|additionally|furthermore|besides|that said|having said that)\b/i.test(answer);
+        const hasDiscourseMarkers = /\b(well|actually|you know|i think|i believe|in my opinion|to be honest|honestly|frankly|basically|essentially|the thing is|what i mean is)\b/i.test(answer);
+        const hasCoherence = /because|so|since|as|therefore|thus|hence|consequently|accordingly|as a result|due to|owing to|thanks to|for this reason|that's why/.test(answer);
+
+        if (fluencyScore >= 7 && hasConnectors && hasDiscourseMarkers) {
+            fluencyMsg = '✅ Excelente fluência e coerência. Você fala com desenvoltura e usa conectores adequadamente. [Band 7+]';
+            fluencyScore = 7.5;
+        } else if (fluencyScore >= 6 && (hasConnectors || hasDiscourseMarkers)) {
+            fluencyMsg = '✅ Boa fluência. Continue usando mais conectores como "however", "in addition", "furthermore" para melhorar a coerência. [Band 6-6.5]';
+        } else {
+            fluencyMsg = '📖 Tente usar mais conectores (however, moreover, in addition) e marcadores discursivos (well, actually, you know) para organizar melhor suas ideias. [Band 5.5-6]';
+        }
+
+        // ----- LEXICAL RESOURCE (Band 7: less common vocabulary, idiomatic language, awareness of style) -----
+        const hasLessCommon = /\b(significant|nevertheless|consequently|flexibility|sustainable|proliferation|unprecedented|algorithmic|bias|mitigate|substantial|autonomy|disparity|innovative|trade-off|collaboration|resilience|accountability|net-zero|digital divide|remote work|hybrid|implications|advantageous|beneficial|detrimental|adverse|appreciate|value|assume|suppose|passionate|fascinated|absolutely|definitely|transform|significantly|accessible|rewarding|inspiring)\b/i.test(answer);
+        const hasIdiomatic = /\b(a piece of cake|break the ice|hit the books|once in a blue moon|under the weather|turn a blind eye|cut corners|go the extra mile|see eye to eye|call it a day|every cloud has a silver lining|better late than never|cost an arm and a leg|get the ball rolling|keep an eye on|make a long story short|on the same page|think outside the box|time flies|up to date)\b/i.test(answer);
+        const hasParaphrase = /(like|such as|for example|for instance|in other words|that is to say|to put it another way|essentially|basically|approximately|roughly|around|about|nearly|almost|virtually|practically|more or less|kind of|sort of)/i.test(answer);
+
+        if (hasLessCommon && hasIdiomatic) {
+            lexicalMsg = '✅ Excelente vocabulário! Você usa palavras menos comuns e expressões idiomáticas com naturalidade. [Band 7+]';
+            lexicalScore = 7.5;
+        } else if (hasLessCommon || hasIdiomatic) {
+            lexicalMsg = '✅ Bom uso de vocabulário. Tente incorporar mais expressões idiomáticas e palavras menos comuns como "significant", "beneficial", "detrimental". [Band 6.5-7]';
+            lexicalScore = 7;
+        } else if (hasParaphrase) {
+            lexicalMsg = '📖 Você demonstra capacidade de paráfrase. Continue expandindo seu vocabulário com palavras menos comuns. [Band 6]';
+            lexicalScore = 6;
+        } else {
+            lexicalMsg = '📖 Use palavras mais variadas e expressões idiomáticas. Evite repetir "good", "bad", "like". Tente "beneficial", "detrimental", "appreciate". [Band 5.5-6]';
+            lexicalScore = 5.5;
+        }
+
+        // ----- GRAMMATICAL RANGE & ACCURACY (Band 7: complex structures with flexibility, frequent error-free sentences) -----
+        const hasComplex = /\b(although|while|whereas|despite|in spite of|even though|so that|provided that|unless|rather than|not only but also|had they|would have|might have|if i had|when i was|having done|being done|having been)\b/i.test(answer);
+        const hasConditional = /\b(if|unless|provided that|as long as|in case|even if|whether or not|supposing|imagine|what if)\b/i.test(answer);
+        const hasPassive = /\b(was|were|been|being|get|got)\s+(\w+ed|\w+en)\b/i.test(answer);
+        const hasSubordinate = /\b(because|since|as|although|while|whereas|when|while|after|before|until|as soon as|whenever|wherever|so that|in order that|as if|as though|even if|even though|whereas|while|whilst|whereby)\b/i.test(answer);
+        const noMajorErrors = !/\b(the students is|he don't|she go to|people believes|every students|i am agree|i am not agree|she have|he have|it have|there is many|there are a|more better|more easy|more fast|more cheap|more expensive than|more big|more small|more good|more bad)\b/i.test(answer);
+
+        if (hasComplex && hasConditional && noMajorErrors) {
+            grammarMsg = '✅ Excelente uso de estruturas complexas com flexibilidade. Você produz frases precisas e variadas. [Band 7+]';
+            grammarScore = 7.5;
+        } else if ((hasComplex || hasConditional) && noMajorErrors) {
+            grammarMsg = '✅ Bom uso de estruturas variadas. Tente incorporar mais condicionais e voz passiva. [Band 6.5-7]';
+            grammarScore = 7;
+        } else if (hasSubordinate && noMajorErrors) {
+            grammarMsg = '📖 Você usa algumas estruturas complexas. Continue praticando condicionais e orações subordinadas. [Band 6]';
+            grammarScore = 6;
+        } else {
+            grammarMsg = '📖 Tente usar estruturas mais complexas como condicionais (if I had...) e orações subordinadas (although, while, whereas). [Band 5.5-6]';
+            grammarScore = 5.5;
+        }
+
+        // ----- PRONUNCIATION (Band 7: positive features of Band 6 and some of Band 8) -----
+        const hasPunctuationRhythm = /[.!?]\s+[A-Z]/g.test(answer);
+        const hasEmphasis = /\b(really|absolutely|definitely|certainly|undoubtedly|clearly|obviously|apparently|evidently|surely|truly|honestly|frankly|personally|honestly|basically|essentially|ultimately|in fact|as a matter of fact|to be honest|to be fair|to be precise|to put it simply)\b/i.test(answer);
+
+        if (hasPunctuationRhythm && hasEmphasis) {
+            pronunciationMsg = '✅ Boa entonação e ritmo. Você demonstra características de pronúncia do Band 7. [Band 7]';
+            pronunciationScore = 7;
+        } else if (hasPunctuationRhythm) {
+            pronunciationMsg = '✅ Você divide bem as frases. Pratique entonação para enfatizar pontos importantes. [Band 6.5]';
+            pronunciationScore = 6.5;
+        } else {
+            pronunciationMsg = '🎤 Lembre-se de praticar: chunking (dividir frases em unidades de sentido), entonação e ênfase nas palavras-chave. [Band 6]';
+            pronunciationScore = 6;
+        }
+
+        // ----- CÁLCULO DA BANDA FINAL -----
+        const avgScore = (fluencyScore + lexicalScore + grammarScore + pronunciationScore) / 4;
+        band = Math.round(avgScore * 2) / 2; // Arredonda para 0.5
+
+        // Ajuste baseado no comprimento da resposta
+        if (words < 20) band = Math.max(5.5, band - 0.5);
+        if (words < 10) band = 5.0;
+
+        // Ajuste para Part 2 (espera-se resposta mais longa)
+        if (part === 'Part 2' && words < 50) band = Math.max(5.5, band - 0.5);
+
+        // Ajuste para Part 3 (espera-se desenvolvimento mais profundo)
+        if (part === 'Part 3' && words < 40) band = Math.max(5.5, band - 0.5);
+
+        band = Math.min(9, Math.max(4, band));
+
+        let bandMsg = '';
+        if (band >= 7.5) bandMsg = '🌟 Excelente! Você está no caminho para Band 7.5+. Continue refinando suas habilidades.';
+        else if (band >= 7) bandMsg = '📈 Bom progresso! Você demonstra muitas características do Band 7. Foco em expandir vocabulário e usar estruturas mais complexas.';
+        else if (band >= 6.5) bandMsg = '📈 Você está próximo do Band 7. Continue praticando conectores e estruturas complexas.';
+        else bandMsg = '📖 Continue praticando. Use os flashcards e dicas para entender as exigências de cada critério.';
+
+        // ----- MONTAGEM DO FEEDBACK -----
+        let html = `
+            <div style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
+                <span class="badge" style="background:#1e7e6c20;">📝 ${words} palavras</span>
+                <span class="badge" style="background:#0a2b3e20;">🎤 Banda IELTS estimada: ${band.toFixed(1)}</span>
+                <span class="badge" style="background:#2c7da020;">📌 ${part}</span>
+            </div>
+            <div class="criteria-tip" style="margin-bottom:16px;">
+                <strong>💡 ${bandMsg}</strong>
+            </div>
+            <h4>🔍 Feedback por critério (Band 7 Descriptors) [citation:2][citation:6]</h4>
+            <ul class="criteria-list" style="list-style:none;padding:0;">
+                <li style="padding:10px 0;border-bottom:1px solid #e2e8f0;">
+                    <strong>🗣️ Fluency & Coherence:</strong> ${fluencyMsg}
+                    <br><small style="color:#555;">Band 7: Fala sem esforço perceptível, usa conectores com flexibilidade [citation:7][citation:9]</small>
+                </li>
+                <li style="padding:10px 0;border-bottom:1px solid #e2e8f0;">
+                    <strong>📖 Lexical Resource:</strong> ${lexicalMsg}
+                    <br><small style="color:#555;">Band 7: Vocabulário flexível, palavras menos comuns, consciência de estilo [citation:1][citation:6]</small>
+                </li>
+                <li style="padding:10px 0;border-bottom:1px solid #e2e8f0;">
+                    <strong>📏 Grammatical Range:</strong> ${grammarMsg}
+                    <br><small style="color:#555;">Band 7: Estruturas complexas com flexibilidade, frases sem erros frequentes [citation:2][citation:6]</small>
+                </li>
+                <li style="padding:10px 0;">
+                    <strong>🎤 Pronunciation:</strong> ${pronunciationMsg}
+                    <br><small style="color:#555;">Band 7: Características do Band 6 + algumas do Band 8 [citation:1][citation:9]</small>
+                </li>
+            </ul>
+        `;
+
+        // Adiciona modelos de resposta
+        if (item) {
+            html += `
+                <div style="margin-top:16px;">
+                    <div class="model-short">
+                        <strong>📌 Resposta curta (6-10 palavras) - Statement + Reason:</strong><br>
+                        "${item.model_short || 'Exemplo: "I enjoy reading because it helps me relax."'}"
+                    </div>
+                    <div class="model-long">
+                        <strong>📌 Resposta longa (20-30 palavras) - Statement + Reason + Example:</strong><br>
+                        "${item.model_long || 'Exemplo: "I\'m quite passionate about reading because it\'s a fantastic way to unwind after a hectic day. For instance, I usually read before going to bed to clear my mind."'}"
+                    </div>
+                    <div style="margin-top:8px;padding:12px;background:#e8f0fe;border-radius:12px;border-left:4px solid #1e7e6c;">
+                        <strong>💡 Dica específica:</strong> ${item.tips || 'Estruture sua resposta com introdução, desenvolvimento e conclusão.'}
+                    </div>
+                </div>
+            `;
+        }
+
+        // Adiciona dicas gerais para Band 7
+        html += `
+            <div style="margin-top:16px;padding:16px;background:#fef9e7;border-radius:16px;border-left:4px solid #f1c40f;">
+                <strong>📖 Dicas para alcançar Band 7+ [citation:1][citation:6]:</strong><br>
+                • <strong>Fluência:</strong> Fale sem esforço perceptível, use conectores como "however", "in addition", "furthermore" [citation:7].<br>
+                • <strong>Vocabulário:</strong> Use palavras menos comuns (significant, beneficial, detrimental) e expressões idiomáticas [citation:5].<br>
+                • <strong>Gramática:</strong> Use condicionais (If I had...), voz passiva, e orações subordinadas [citation:6].<br>
+                • <strong>Pronúncia:</strong> Pratique entonação, ritmo e ênfase nas palavras-chave [citation:1].
+            </div>
+        `;
+
+        return html;
+    }
+
+    // ===== EXAME COMPLETO =====
+    let examQuestionsList = [];
+    let examIndex = 0;
+    let examScore = 0;
+    let examAnswers = [];
+    let examAwaitingNext = false;
+
+    function startExamFromHome() {
+        document.querySelectorAll('#mainMenu button').forEach(b => b.classList.remove('active'));
+        const examBtn = document.querySelector('#mainMenu button[data-section="exame"]');
+        examBtn.classList.add('active');
+        document.querySelectorAll('.section-content').forEach(el => el.classList.add('hidden'));
+        document.getElementById('section-exame').classList.remove('hidden');
+        startFullExam();
+    }
+
+    function startFullExam() {
+        // Combina perguntas de todas as partes (2 de cada)
+        const allQuestions = [];
+        const shuffledP1 = [...part1Questions].sort(() => Math.random() - 0.5);
+        const shuffledP2 = [...part2Questions].sort(() => Math.random() - 0.5);
+        const shuffledP3 = [...part3Questions].sort(() => Math.random() - 0.5);
+        
+        allQuestions.push({ ...shuffledP1[0], part: 'Part 1' });
+        allQuestions.push({ ...shuffledP1[1], part: 'Part 1' });
+        allQuestions.push({ ...shuffledP2[0], part: 'Part 2' });
+        allQuestions.push({ ...shuffledP2[1], part: 'Part 2' });
+        allQuestions.push({ ...shuffledP3[0], part: 'Part 3' });
+        allQuestions.push({ ...shuffledP3[1], part: 'Part 3' });
+
+        examQuestionsList = allQuestions.sort(() => Math.random() - 0.5);
+        examIndex = 0;
+        examScore = 0;
+        examAnswers = [];
+        examAwaitingNext = false;
+        document.getElementById('examResult').classList.add('hidden');
+        document.getElementById('examContainer').innerHTML = `
+            <div class="exam-welcome">
+                <h3>📝 IELTS Speaking Exam - General Training</h3>
+                <p><strong>Duração:</strong> 11-14 minutos | <strong>Partes:</strong> 1, 2 e 3 [citation:4][citation:8]</p>
+                <p>Você terá <strong>6 perguntas</strong> cobrindo todas as partes.</p>
+                <p>Após cada resposta, leia o feedback e clique em "Próxima Pergunta".</p>
+                <div class="criteria-summary" style="margin-top:12px;">
+                    <div class="criteria-item"><strong>Band 7 Target</strong>Fluência sem esforço, conectores flexíveis, vocabulário variado [citation:2]</div>
+                    <div class="criteria-item"><strong>Band 7 Target</strong>Estruturas complexas, frases precisas, pronúncia clara [citation:6]</div>
+                </div>
+            </div>
+        `;
+        showExamQuestion();
+    }
+
+    function showExamQuestion() {
+        if (examIndex >= examQuestionsList.length) {
+            finishExam();
+            return;
+        }
+        const item = examQuestionsList[examIndex];
+        let html = `<div class="sim-question"><p><strong>Pergunta ${examIndex+1} de ${examQuestionsList.length}</strong>`;
+        html += ` <span class="task-tag">${item.part || 'Speaking'}</span>`;
+        html += ` <span class="task-tag">${item.topic || 'geral'}</span></p>`;
+        html += `<p style="font-size:1.1rem;margin:12px 0;"><strong>${item.q}</strong></p>`;
+
+        html += `<div class="audio-player" style="margin:8px 0;">
+            <button onclick="speakText('${(item.q).replace(/'/g, "\\'")}', 'en-GB', 0.85)">🔊</button>
+            <span style="font-size:0.85rem;">Ouvir pergunta</span>
+        </div>`;
+
+        if (item.part === 'Part 2') {
+            html += `<p style="font-size:0.9rem;color:#555;margin:8px 0;">⏱️ Prepare-se por 1 minuto. Fale por 1-2 minutos.</p>`;
+        }
+
+        html += `<textarea id="examAnswer" rows="${item.part === 'Part 2' ? 5 : 4}" placeholder="${item.part === 'Part 2' ? 'Escreva sua resposta ou anotações...' : 'Escreva sua resposta...'}" style="width:100%;padding:12px;border-radius:16px;border:2px solid #dce3ec;margin:8px 0;font-family:inherit;"></textarea>
+            <button class="btn btn-primary" onclick="submitExamAnswer()">✅ Enviar Resposta</button>`;
+        
+        html += `<div id="examAnswerFeedback" style="margin-top:16px;"></div>`;
+        html += `<div id="nextButtonContainer" style="margin-top:12px;display:none;">
+            <button class="btn btn-next" onclick="goToNextExamQuestion()">⏭ Próxima Pergunta</button>
+        </div>`;
+        
+        html += `</div>`;
+        document.getElementById('examContainer').innerHTML = html;
+        examAwaitingNext = false;
+    }
+
+    function submitExamAnswer() {
+        if (examAwaitingNext) return;
+        
+        const item = examQuestionsList[examIndex];
+        const answer = document.getElementById('examAnswer').value.trim();
+        if (!answer) { alert('Digite sua resposta.'); return; }
+        
+        const words = answer.split(/\s+/).length;
+        let correct = false;
+        
+        // Avaliação simplificada para o exame
+        if (item.part === 'Part 1' && words >= 15) correct = true;
+        else if (item.part === 'Part 2' && words >= 40) correct = true;
+        else if (item.part === 'Part 3' && words >= 30) correct = true;
+        
+        if (correct) examScore++;
+
+        examAnswers.push({
+            question: item.q,
+            userAnswer: answer,
+            correct: correct,
+            part: item.part || 'Speaking',
+            words: words,
+            model_short: item.model_short || 'Use a estrutura: Statement + Reason',
+            model_long: item.model_long || 'Use a estrutura: Statement + Reason + Example',
+            tips: item.tips || 'Desenvolva sua resposta com exemplos.'
+        });
+
+        // Mostra feedback
+        const fbDiv = document.getElementById('examAnswerFeedback');
+        let html = `<div class="feedback-box" style="margin-top:12px;">`;
+        html += `<p><strong>${correct ? '✅ Resposta adequada' : '❌ Tente desenvolver mais'}</strong></p>`;
+        html += `<p><strong>Palavras:</strong> ${words} | <strong>Parte:</strong> ${item.part}</p>`;
+        html += `<p><strong>Sua resposta:</strong> "${answer.substring(0, 150)}${answer.length > 150 ? '...' : ''}"</p>`;
+        
+        if (!correct) {
+            if (item.part === 'Part 1' && words < 15) {
+                html += `<div class="grammar-tip">📖 <strong>Dica para Part 1:</strong> Responda com pelo menos 2-3 frases completas. Use a estrutura <em>"Statement + Reason"</em>.</div>`;
+            } else if (item.part === 'Part 2' && words < 40) {
+                html += `<div class="grammar-tip">📖 <strong>Dica para Part 2:</strong> Você precisa falar por 1-2 minutos. Desenvolva sua resposta com introdução, pontos principais e conclusão.</div>`;
+            } else if (item.part === 'Part 3' && words < 30) {
+                html += `<div class="grammar-tip">📖 <strong>Dica para Part 3:</strong> Desenvolva argumentos mais profundos com exemplos e contrapontos.</div>`;
+            }
+        } else {
+            html += `<div class="grammar-tip">📖 <strong>Ótimo!</strong> Sua resposta tem desenvolvimento adequado para ${item.part}. Continue praticando para expandir seu vocabulário.</div>`;
+        }
+
+        // Mostra modelos
+        html += `
+            <div class="model-short">
+                <strong>📌 Resposta curta:</strong><br>${item.model_short || 'Exemplo: "I enjoy reading because it helps me relax."'}
+            </div>
+            <div class="model-long">
+                <strong>📌 Resposta longa:</strong><br>${item.model_long || 'Exemplo: "I\'m passionate about reading because it\'s a great way to unwind. For instance, I read before bed to clear my mind."'}
+            </div>
+            <div style="margin-top:8px;"><strong>💡 Dica:</strong> ${item.tips || 'Estruture sua resposta com introdução, desenvolvimento e conclusão.'}</div>
+        `;
+        
+        html += `</div>`;
+        fbDiv.innerHTML = html;
+
+        document.getElementById('nextButtonContainer').style.display = 'block';
+        examAwaitingNext = true;
+        fbDiv.scrollIntoView({behavior:'smooth', block:'start'});
+    }
+
+    function goToNextExamQuestion() {
+        if (!examAwaitingNext) return;
+        examIndex++;
+        examAwaitingNext = false;
+        if (examIndex >= examQuestionsList.length) {
+            finishExam();
+        } else {
+            showExamQuestion();
+        }
+    }
+
+    function finishExam() {
+        const total = examQuestionsList.length;
+        const pct = Math.round((examScore / total) * 100);
+        const passed = pct >= 70;
+
+        let html = `<div style="text-align:center;padding:20px;">`;
+        html += `<div class="score-circle ${passed ? 'score-pass' : 'score-fail'}">${pct}%</div>`;
+        html += `<h3>${passed ? '🎉 Parabéns! Você está no caminho para Band 7+!' : '📖 Continue praticando!'}</h3>`;
+        html += `<p>Respostas adequadas: ${examScore} de ${total} (${pct}%)</p>`;
+        
+        if (passed) {
+            html += `<p>✅ Você demonstra características do <strong>Band 7</strong>: fala com desenvoltura, usa vocabulário variado e estruturas complexas [citation:2][citation:6].</p>`;
+        } else {
+            html += `<p>❌ Foque em: expandir respostas, usar conectores, e desenvolver argumentos com exemplos [citation:1][citation:7].</p>`;
+        }
+        
+        html += `<hr style="margin:20px 0;">`;
+        html += `<h4>📊 Detalhamento das respostas:</h4>`;
+        examAnswers.forEach((a, i) => {
+            html += `<div style="text-align:left;padding:8px;border-bottom:1px solid #eee;">`;
+            html += `<p><strong>${i+1}.</strong> ${a.question.substring(0, 80)}... → ${a.correct ? '✅' : '❌'} (${a.part})</p>`;
+            html += `<p style="font-size:0.9rem;color:#555;">Palavras: ${a.words} | Resposta: "${a.userAnswer.substring(0, 60)}${a.userAnswer.length > 60 ? '...' : ''}"</p>`;
+            if (!a.correct) {
+                html += `<p style="font-size:0.9rem;color:#27ae60;">Modelo curto: "${a.model_short}"</p>`;
+                html += `<p style="font-size:0.9rem;color:#2980b9;">Modelo longo: "${a.model_long}"</p>`;
+            }
+            html += `</div>`;
+        });
+        
+        html += `
+            <div style="margin-top:20px;padding:16px;background:#fef9e7;border-radius:16px;border-left:4px solid #f1c40f;">
+                <strong>📖 Resumo para Band 7+ [citation:1][citation:6]:</strong><br>
+                • <strong>Fluência:</strong> Fale sem esforço, use conectores (however, furthermore, in addition) [citation:7].<br>
+                • <strong>Vocabulário:</strong> Use palavras menos comuns (significant, beneficial, detrimental) [citation:5].<br>
+                • <strong>Gramática:</strong> Use condicionais, voz passiva, orações subordinadas [citation:2].<br>
+                • <strong>Pronúncia:</strong> Pratique entonação e ritmo natural [citation:1].
+            </div>
+        `;
+        html += `</div>`;
+        document.getElementById('resultadoFinal').innerHTML = html;
+        document.getElementById('section-resultado').classList.remove('hidden');
+        document.querySelector('#mainMenu button[data-section="resultado"]').click();
+    }
+
+    // ===== MENU =====
+    document.querySelectorAll('#mainMenu button').forEach(btn => {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('#mainMenu button').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            const section = this.dataset.section;
+            document.querySelectorAll('.section-content').forEach(el => el.classList.add('hidden'));
+            const target = document.getElementById('section-' + section);
+            if (target) target.classList.remove('hidden');
+            // Gera perguntas ao entrar nas seções
+            if (section === 'part1') generateP1();
+            if (section === 'part2') generateP2();
+            if (section === 'part3') generateP3();
+        });
+    });
+
+    // ===== INICIALIZAÇÃO =====
+    window.onload = function() {
+        generateP1();
+        generateP2();
+        generateP3();
+        if ('speechSynthesis' in window) {
+            speechSynthesis.getVoices();
+            speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices();
+        }
+    };
+</script>
+</body>
+</html>
